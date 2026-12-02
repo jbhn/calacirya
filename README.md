@@ -37,7 +37,7 @@ Jeżeli Argyll widzi i1 na liście, ale aplikacja zgłasza błąd otwarcia głow
 
 ## Dane wykresu
 
-Dołączone tabele CIE z 2019 r. są dostępne na licencji [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Pliki CSV zachowują oryginalną treść. Wykres pokazuje zakres 380–730 nm co 1 nm i rysuje brakujące wartości z̄ dla 10° jako zera.
+Dołączone pliki CSV pochodzą z Color & Vision Research Laboratory (CVRL) i zachowują oryginalną treść. Tabele obejmują zakres 360–830 nm co 1 nm. Wykres widma pokazuje zakres 380–730 nm.
 
-- [CIE 1931, funkcje dopasowania barw obserwatora 2°](https://doi.org/10.25039/CIE.DS.xvudnb9b)
-- [CIE 1964, funkcje dopasowania barw obserwatora 10°](https://doi.org/10.25039/CIE.DS.sqksu2n5)
+- [CVRL — funkcje dopasowania barw obserwatora CIE 1931 2°](http://www.cvrl.org/database/data/cmfs/ciexyz31_1.csv)
+- [CVRL — funkcje dopasowania barw obserwatora CIE 1964 10°](http://www.cvrl.org/database/data/cmfs/ciexyz64_1.csv)

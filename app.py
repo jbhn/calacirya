@@ -63,8 +63,8 @@ class App:
         self.result_notice = ""
         self.measurement_counts = dict.fromkeys(MODE_NAMES, 0)
         root.title("Eye-One — pomiar")
-        root.minsize(660, 650)
-        root.geometry("900x750")
+        root.minsize(780, 480)
+        root.geometry("940x620")
         root.protocol("WM_DELETE_WINDOW", self.close)
 
         self.mode = tk.StringVar(value=MODE_NAMES[REFLECTANCE])
@@ -77,11 +77,13 @@ class App:
 
         page = ttk.Frame(root, padding=16)
         page.pack(fill="both", expand=True)
-        page.columnconfigure(0, weight=1)
+        page.columnconfigure(1, weight=1)
+        page.rowconfigure(1, weight=1)
 
-        settings = ttk.LabelFrame(page, text="Ustawienia pomiaru", padding=10)
-        settings.grid(row=0, column=0, sticky="ew")
+        settings = ttk.LabelFrame(page, text="Ustawienia pomiaru", padding=8)
+        settings.grid(row=0, column=0, sticky="nsew", padx=(0, 10), pady=(0, 8))
         settings.columnconfigure(0, weight=1)
+        settings.columnconfigure(1, weight=1)
         fields = (
             ("Tryb", self.mode, tuple(MODE_NAMES.values()), 22),
             ("Obserwator", self.observer, tuple(OBSERVERS), 9),
@@ -89,37 +91,41 @@ class App:
             ("Obsługa urządzenia", self.backend, tuple(BACKENDS), 14),
         )
         self.controls = []
-        for column, (label, variable, values, width) in enumerate(fields):
-            ttk.Label(settings, text=label).grid(row=0, column=column, sticky="w")
+        for index, (label, variable, values, width) in enumerate(fields):
+            row, column = divmod(index, 2)
+            ttk.Label(settings, text=label).grid(row=2 * row, column=column, sticky="w")
             combo = ttk.Combobox(
                 settings, textvariable=variable, values=values, width=width, state="readonly"
             )
-            combo.grid(row=1, column=column, padx=(0, 12), pady=(3, 0), sticky="ew")
+            combo.grid(row=2 * row + 1, column=column, padx=(0, 8), pady=(0, 4), sticky="ew")
             self.controls.append((combo, "readonly"))
             if variable is self.illuminant:
                 self.illuminant_box = combo
 
         self.white_frame = ttk.Frame(settings)
-        self.white_frame.grid(row=2, column=0, columnspan=4, sticky="w", pady=(8, 0))
+        self.white_frame.grid(row=4, column=0, columnspan=2, sticky="w", pady=(2, 0))
         ttk.Label(self.white_frame, text="Yₙ bieli Lab (w skali Y)").pack(side="left")
         white_entry = ttk.Entry(self.white_frame, textvariable=self.white_y, width=9)
         white_entry.pack(side="left", padx=(8, 0))
         self.controls.append((white_entry, "normal"))
 
-        formats = ttk.Frame(page, padding=(0, 10))
-        formats.grid(row=1, column=0, sticky="ew")
-        ttk.Label(formats, text="Wynik").pack(side="left", padx=(0, 10))
+        result_section = ttk.LabelFrame(page, text="Wynik pomiaru", padding=8)
+        result_section.grid(row=0, column=1, sticky="nsew", pady=(0, 8))
+        result_section.columnconfigure(0, weight=1)
+        formats = ttk.Frame(result_section)
+        formats.grid(row=0, column=0, sticky="ew")
         for name, enabled in self.outputs.items():
             check = ttk.Checkbutton(
                 formats, text=name, variable=enabled, command=self.refresh_options
             )
             check.pack(side="left", padx=(0, 12))
             self.controls.append((check, "normal"))
+        ttk.Button(formats, text="Kopiuj wynik", command=self.copy_result).pack(side="right")
 
-        self.guidance = ttk.Label(page, wraplength=590, justify="left")
-        self.guidance.grid(row=2, column=0, sticky="w", pady=(0, 10))
-        actions = ttk.Frame(page)
-        actions.grid(row=3, column=0, sticky="ew", pady=(0, 12))
+        self.guidance = ttk.Label(settings, wraplength=365, justify="left")
+        self.guidance.grid(row=6, column=0, columnspan=2, sticky="w", pady=(4, 0))
+        actions = ttk.Frame(settings)
+        actions.grid(row=5, column=0, columnspan=2, sticky="w", pady=(4, 0))
         for label, command in (
             ("Sprawdź połączenie", self.connect),
             ("Kalibruj", self.calibrate),
@@ -130,17 +136,17 @@ class App:
         self.measure_button = ttk.Button(actions, text="Mierz", command=self.toggle_measurement)
         self.measure_button.pack(side="left")
 
-        result_bar = ttk.Frame(page)
-        result_bar.grid(row=4, column=0, sticky="ew", pady=(0, 4))
-        ttk.Label(result_bar, text="Wynik pomiaru").pack(side="left")
-        ttk.Button(result_bar, text="Kopiuj wynik", command=self.copy_result).pack(side="right")
-        self.details = ttk.Label(page, wraplength=600)
-        self.details.grid(row=5, column=0, sticky="w")
-        result_panel = ttk.Frame(page)
-        result_panel.grid(row=6, column=0, sticky="new", pady=(3, 10))
+        self.details = ttk.Label(result_section, justify="left")
+        self.details.grid(row=2, column=0, sticky="w", pady=(3, 0))
+        result_section.bind(
+            "<Configure>", lambda event: self.details.configure(wraplength=max(1, event.width - 18))
+        )
+        result_panel = ttk.Frame(result_section)
+        result_panel.grid(row=1, column=0, sticky="ew", pady=(4, 0))
         result_panel.columnconfigure(0, weight=1)
         self.result = tk.Text(
-            result_panel, state="disabled", wrap="none", font="TkFixedFont", height=4, tabs=(104,)
+            result_panel, state="disabled", wrap="none", font="TkFixedFont",
+            width=32, height=3, tabs=(104,),
         )
         self.result.grid(row=0, column=0, sticky="ew")
         scroll = ttk.Scrollbar(result_panel, orient="horizontal", command=self.result.xview)
@@ -148,20 +154,19 @@ class App:
         self.result.configure(xscrollcommand=scroll.set)
 
         self.charts = ttk.Notebook(page)
-        self.charts.grid(row=7, column=0, sticky="nsew")
+        self.charts.grid(row=1, column=0, columnspan=2, sticky="nsew")
         mode, observer = self.selected_mode(), self.observer.get()
         self.plot = SpectrumPlot(self.charts, mode, observer)
         self.color_plots = ColorPlots(self.charts, mode, observer, self.plot.cmf)
         self.charts.add(self.plot, text="Widmo")
         self.charts.add(self.color_plots, text="x–y i a*–b*")
-        page.rowconfigure(7, weight=1)
         self.mode.trace_add("write", self.refresh_options)
         self.observer.trace_add("write", self.refresh_options)
         self.backend.trace_add("write", self.refresh_options)
         self.refresh_options()
 
         ttk.Label(page, textvariable=self.status, wraplength=590, justify="left").grid(
-            row=8, column=0, sticky="w", pady=(8, 0)
+            row=2, column=0, columnspan=2, sticky="w", pady=(8, 0)
         )
 
     def selected_mode(self):
