@@ -3,7 +3,8 @@ Dane Colour & Vision Research Laboratory (CVRL)
 Katalog źródłowy: http://www.cvrl.org/database/data/
 Menu i opisy zbiorów: http://www.cvrl.org/
 
-Podfoldery odpowiadają katalogom źródłowym CVRL. Pliki zachowują
+Archiwum obejmuje 435 plików z publicznego indeksu /database/data/
+oraz 21 plików z sekcji Miscellaneous. Pliki zachowują
 oryginalne nazwy i formaty, w tym alternatywne formaty tej samej tabeli.
 Dwa pliki CIE_xyz_*.csv w folderze nadrzędnym są używane przez aplikację.
 
@@ -39,6 +40,15 @@ sb_individual — indywidualne pomiary dopasowania barw Stilesa i Burcha
 stiles — dane Stilesa o mechanizmach π i progach widzenia
   w zależności od intensywności tła.
   http://www.cvrl.org/stiles.htm
+misc — tabele osadzone w stronach HTML i materiały uzupełniające.
+  optdens — gęstość optyczna fotopigmentów.
+  bleaches — wybielanie fotopigmentów pod wpływem światła.
+  outseg — długości zewnętrznych segmentów fotoreceptorów.
+  density — zagęszczenie czopków i pręcików oraz udział czopków L i M.
+  convert — przeliczenia ilości światła w jednostkach fotopowych
+    i skotopowych oraz przeliczenia z jednostek kwantowych.
+  intros — oryginalne wprowadzenia do tabel.
+  http://www.cvrl.org/misc.htm
 
 Przed użyciem sprawdź opis konkretnego zbioru w CVRL. Poszczególne
 tabele różnią się jednostkami (np. energia lub kwanty), krokiem

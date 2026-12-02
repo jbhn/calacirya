@@ -37,6 +37,8 @@ Jeżeli Argyll widzi i1 na liście, ale aplikacja zgłasza błąd otwarcia głow
 
 ## Dane wykresu
 
+Lokalne archiwum danych CVRL i opis jego kategorii znajdują się w [cie/cvrl/OPIS.txt](cie/cvrl/OPIS.txt).
+
 Dołączone pliki CSV pochodzą z Color & Vision Research Laboratory (CVRL) i zachowują oryginalną treść. Tabele obejmują zakres 360–830 nm co 1 nm. Wykres widma pokazuje zakres 380–730 nm.
 
 - [CVRL — funkcje dopasowania barw obserwatora CIE 1931 2°](http://www.cvrl.org/database/data/cmfs/ciexyz31_1.csv)

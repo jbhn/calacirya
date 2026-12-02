@@ -310,7 +310,7 @@ class App:
             number = self.measurement_counts[mode]
             color = TRACE_COLORS[(number - 1) % len(TRACE_COLORS)]
             if "Widmo" in data:
-                self.plot.add_trace(mode, data["Widmo"], color)
+                self.plot.add_trace(mode, data["Widmo"], color, lab, observer, illuminant)
             self.color_plots.add_measurement(mode, number, color, xy, lab, details)
             self.result_notice = "\n".join(dict.fromkeys(errors.values()))
 

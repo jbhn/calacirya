@@ -49,8 +49,28 @@ class SpectrumPlot(ttk.LabelFrame):
             toolbar, text="Skala logarytmiczna Y", variable=self.log_scale, command=self.redraw
         )
 
-        self.canvas = tk.Canvas(self, height=245, background="white", highlightthickness=0)
-        self.canvas.pack(fill="both", expand=True)
+        body = ttk.Frame(self)
+        body.pack(fill="both", expand=True)
+        legend_panel = ttk.Frame(body)
+        legend_panel.pack(side="right", fill="y", padx=(8, 0))
+        self.legend = ttk.Treeview(
+            legend_panel, columns=("lab", "settings"), selectmode="none", height=1
+        )
+        for column, heading, width in (
+            ("#0", "Linia", 42),
+            ("lab", "L*;a*;b*", 86),
+            ("settings", "Obs., iluminant", 102),
+        ):
+            self.legend.heading(column, text=heading)
+            self.legend.column(column, width=width, stretch=False)
+        self.legend.pack(side="left", fill="y")
+        scroll = ttk.Scrollbar(legend_panel, orient="vertical", command=self.legend.yview)
+        scroll.pack(side="right", fill="y")
+        self.legend.configure(yscrollcommand=scroll.set)
+        self.swatches = {}
+
+        self.canvas = tk.Canvas(body, height=245, background="white", highlightthickness=0)
+        self.canvas.pack(side="left", fill="both", expand=True)
         self.canvas.bind("<Configure>", self.redraw)
         self.show_context(mode, observer)
 
@@ -61,18 +81,42 @@ class SpectrumPlot(ttk.LabelFrame):
             self.log_toggle.pack(side="right", padx=(0, 8))
         else:
             self.log_toggle.pack_forget()
+        self.refresh_legend()
         self.redraw()
 
-    def add_trace(self, mode, spectrum, color):
-        self.traces[mode].append((spectrum, color))
+    def add_trace(self, mode, spectrum, color, lab, observer, illuminant):
+        trace = (spectrum, color, lab, observer, illuminant)
+        self.traces[mode].append(trace)
+        if mode == self.mode:
+            self.add_legend_row(trace)
         self.redraw()
 
     def clear(self):
         self.traces[self.mode].clear()
+        self.refresh_legend()
         self.redraw()
 
+    def refresh_legend(self):
+        self.legend.delete(*self.legend.get_children())
+        for trace in self.traces[self.mode]:
+            self.add_legend_row(trace)
+
+    def add_legend_row(self, trace):
+        _, color, lab, observer, illuminant = trace
+        if color not in self.swatches:
+            swatch = tk.PhotoImage(master=self, width=16, height=3)
+            swatch.put(color, to=(0, 0, 16, 3))
+            self.swatches[color] = swatch
+        values = (
+            "—" if lab is None or not all(map(math.isfinite, lab))
+            else ";".join(str(round(value)) for value in lab)
+        )
+        self.legend.insert(
+            "", "end", image=self.swatches[color], values=(values, f"{observer}, {illuminant}")
+        )
+
     def redraw(self, _event=None):
-        traces = self.traces[self.mode]
+        traces = [(spectrum, color) for spectrum, color, *_ in self.traces[self.mode]]
         logarithmic = self.mode == AMBIENT and self.log_scale.get()
         if logarithmic:
             traces = [
