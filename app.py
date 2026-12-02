@@ -11,6 +11,7 @@ from tkinter import messagebox, ttk
 from argyll_backend import ARGYLL_ILLUMINANTS, Argyll
 from color_plots import ColorPlots, chromaticity
 from eye_one import AMBIENT, MODE_NAMES, OBSERVERS, REFLECTANCE, WHITE_XY, EyeOne
+from light_quality import light_quality
 from spectrum_plot import TRACE_COLORS, SpectrumPlot
 
 
@@ -295,6 +296,12 @@ class App:
         def show_result(measurement):
             data, errors = measurement
             text = format_result(outputs, data)
+            if mode == AMBIENT:
+                cct, ra = data.get("CCT/CRI", (None, None))
+                cct_text = "—" if cct is None else locale.format_string("%.0f K", cct)
+                ra_text = "—" if ra is None else locale.format_string("%.1f", ra)
+                text = "\n".join(filter(None, (text, f"CCT:\t{cct_text}\tCRI (Ra):\t{ra_text}")))
+            self.result.configure(height=4 if mode == AMBIENT else 3)
             details = f"{backend} • {measurement_details(mode, observer, illuminant, white_y)}"
             self.details.configure(text=details)
             self.result.configure(state="normal")
@@ -314,12 +321,25 @@ class App:
             self.color_plots.add_measurement(mode, number, color, xy, lab, details)
             self.result_notice = "\n".join(dict.fromkeys(errors.values()))
 
+        def publish(measurement):
+            data, errors = measurement
+            if mode == AMBIENT and "Widmo" in data:
+                try:
+                    data["CCT/CRI"] = light_quality(data["Widmo"])
+                    if data["CCT/CRI"][1] is None:
+                        errors["CRI"] = "CRI (Ra) poza zakresem stosowalności."
+                except ImportError:
+                    errors["CCT/CRI"] = "Do obliczeń CCT i CRI zainstaluj colour-science."
+                except (ValueError, ArithmeticError) as exc:
+                    errors["CCT/CRI"] = str(exc)
+            self.series_results.put(measurement)
+
         cancel = self.cancel_measurement = Event()
         self.result_notice = ""
         self.run(
             lambda sdk: sdk.measure_series(
                 mode, observer, illuminant, white_y, OUTPUTS,
-                cancel=cancel, waiting=self.waiting_for_button, on_result=self.series_results.put,
+                cancel=cancel, waiting=self.waiting_for_button, on_result=publish,
             ),
             lambda _: self.status.set("Pomiary zatrzymane."),
             "Przygotowywanie pomiaru…",

@@ -30,6 +30,9 @@ Jeżeli Argyll widzi i1 na liście, ale aplikacja zgłasza błąd otwarcia głow
 
 ## Interpretacja wyników
 
+- Aby włączyć obliczanie CCT i CRI (Ra), użyj Pythona 3.11–3.14 i zainstaluj zależności poleceniem `python -m pip install -r requirements.txt`. W trybie światła padającego oba wyniki są dodawane automatycznie pod widmem, XYZ i Lab oraz kopiowane razem z wynikiem pomiaru.
+- CCT w kelwinach (Robertson 1968) i CRI Ra (CIE 13.3:1995) są szacowane ze zmierzonego widma 380–730 nm co 10 nm dla obserwatora CIE 1931 2°. Wybrane ustawienia obserwatora i iluminantu wpływają na XYZ i Lab, a obliczenia CCT i Ra mają własne odniesienie. Kreska oznacza brak wyniku, np. przy chromatyczności poza zakresem stosowalności.
+
 - Widmo zawiera 36 próbek od 380 do 730 nm co 10 nm. ArgyllCMS podaje odbicie w procentach, a widmo światła padającego w mW/(m²·nm). X-Rite SDK pokazuje wartości we własnej skali. Dane są wyświetlane bez zmiany jednostek.
 - Dla światła odbitego ArgyllCMS oblicza XYZ z wybranym iluminantem i obserwatorem. Aplikacja przelicza te wartości na Lab względem bieli tego iluminantu z Yₙ = 100. X-Rite SDK oblicza XYZ i Lab samodzielnie.
 - Dla światła padającego ArgyllCMS pracuje z opcją `-a`, a X-Rite SDK z ustawieniem `Emission`. Zwrócone XYZ opisuje widmo mierzonego światła dla wybranego obserwatora. Wybrany iluminant określa chromatyczność bieli odniesienia do obliczenia Lab. Pole **Yₙ bieli Lab** określa poziom Y tej bieli w tej samej skali co Y z pomiaru. Domyślne **100** to umowny poziom odniesienia. Ustaw Yₙ odpowiadające bieli przyjętej w Twojej metodzie pomiarowej, aby otrzymać porównywalne wyniki Lab.
