@@ -50,7 +50,6 @@ class SampleComparison:
     def __init__(self, page, settings):
         self.page = page
         self.references = {}
-        self.next_reference = 0
         self.series = {}
         self.role = tk.StringVar(page, value="sample")
         self.count = tk.StringVar(page, value="5")
@@ -113,16 +112,14 @@ class SampleComparison:
             messagebox.showerror("Wzorce Lab", str(exc), parent=self.page)
             return
         self.references = dict(enumerate(rows))
-        self.next_reference = len(rows)
         self.refresh()
 
-    def add_reference(self, lab, count):
-        index = self.next_reference % count
+    def add_reference(self, index, lab):
         self.references[index] = lab
-        self.next_reference = index + 1
-        self.role.set("sample")
-        self.refresh()
-        return index + 1
+        for entry in self.series.values():
+            if index < entry[1]:
+                self.update_row(entry, index)
+        self.redraw()
 
     def new_series(self, count):
         frame = ttk.Frame(self.tabs)
@@ -202,7 +199,6 @@ class SampleComparison:
             self.tabs.nametowidget(tab).destroy()
         self.series.clear()
         self.references.clear()
-        self.next_reference = 0
         self.role.set("sample")
         self.redraw()
 

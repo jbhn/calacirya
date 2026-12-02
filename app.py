@@ -367,11 +367,10 @@ class App:
             self.status.set(str(exc))
             return
         reference = comparison.role.get() == "reference"
-        target = 1 if reference else count
         cancel = self.cancel_measurement = Event()
         received = 0
         series = None
-        reference_number = None
+        reference_count = 0
         self.result_notice = ""
 
         def publish(measurement):
@@ -383,19 +382,21 @@ class App:
             if lab is not None and len(lab) == 3 and all(map(math.isfinite, lab)):
                 received += 1
                 self.series_results.put((lab, ""))
-                if received == target:
+                if received == count:
                     cancel.set()
             else:
                 self.series_results.put((None, errors.get("Lab", "Brak poprawnego wyniku Lab.")))
 
         def show_result(result):
-            nonlocal series, reference_number
+            nonlocal series, reference_count
             lab, error = result
             if lab is None:
                 self.result_notice = error
                 return
             if reference:
-                reference_number = comparison.add_reference(lab, count)
+                comparison.add_reference(reference_count, lab)
+                reference_count += 1
+                self.result_notice = f"Wzorce w serii: {reference_count}/{count}."
             else:
                 if series is None:
                     series = comparison.new_series(count)
@@ -403,10 +404,10 @@ class App:
                 self.result_notice = f"Próbki w serii: {number}/{count}."
 
         def finish(_):
-            if reference_number is not None:
-                self.status.set(f"Zapisano wzorzec dla próbki {reference_number}.")
-            elif reference:
-                self.status.set(self.result_notice or "Pomiar wzorca zatrzymany.")
+            if reference:
+                if reference_count == count:
+                    comparison.role.set("sample")
+                self.status.set(f"Zapisano {reference_count} z {count} wzorców.")
             else:
                 self.status.set(f"Zapisano {received} z {count} próbek.")
 
