@@ -1,0 +1,45 @@
+Dane Colour & Vision Research Laboratory (CVRL)
+
+Katalog źródłowy: http://www.cvrl.org/database/data/
+Menu i opisy zbiorów: http://www.cvrl.org/
+
+Podfoldery odpowiadają katalogom źródłowym CVRL. Pliki zachowują
+oryginalne nazwy i formaty, w tym alternatywne formaty tej samej tabeli.
+Dwa pliki CIE_xyz_*.csv w folderze nadrzędnym są używane przez aplikację.
+
+ccs — współrzędne chromatyczności standardowych i historycznych obserwatorów.
+  http://www.cvrl.org/ccs.htm
+cie — dane starszych standardów CIE, w tym widma iluminantów.
+  http://www.cvrl.org/cie.htm
+cienewxyz — funkcje XYZ CIE 2015 wyprowadzone z LMS i ich współrzędne
+  chromatyczności dla pól 2° i 10°.
+  http://www.cvrl.org/ciexyzpr.htm
+cmfs — funkcje dopasowania barw, m.in. CIE 1931 2°, CIE 1964 10°,
+  modyfikacje Judda i Vosa oraz funkcje RGB Stilesa i Burcha.
+  http://www.cvrl.org/cmfs.htm
+cones — widmowe czułości czopków L, M i S, m.in. funkcje LMS CIE 2006
+  oraz zbiory Stockmana i Sharpe'a.
+  http://www.cvrl.org/cones.htm
+  http://www.cvrl.org/ciepr.htm
+dimono — wyniki badań widzenia u mono- i dichromatów.
+  http://www.cvrl.org/dimono.htm
+lum — funkcje skuteczności świetlnej, m.in. fotopowa V(λ)
+  i skotopowa V′(λ).
+  http://www.cvrl.org/lumindex.htm
+maclens — gęstość optyczna filtrów przed receptorami,
+  głównie soczewki i pigmentu plamki żółtej.
+  http://www.cvrl.org/maclens.htm
+pigments — widma absorpcji fotopigmentów czopków i pręcików,
+  w tym rodopsyny.
+  http://www.cvrl.org/pigments.htm
+sb_individual — indywidualne pomiary dopasowania barw Stilesa i Burcha
+  dla pól 2° i 10°, wraz z arkuszami i plikami wykresów.
+  http://www.cvrl.org/stilesburch2_ind.htm
+  http://www.cvrl.org/stilesburch10_ind.htm
+stiles — dane Stilesa o mechanizmach π i progach widzenia
+  w zależności od intensywności tła.
+  http://www.cvrl.org/stiles.htm
+
+Przed użyciem sprawdź opis konkretnego zbioru w CVRL. Poszczególne
+tabele różnią się jednostkami (np. energia lub kwanty), krokiem
+próbkowania, polem widzenia i sposobem normalizacji.

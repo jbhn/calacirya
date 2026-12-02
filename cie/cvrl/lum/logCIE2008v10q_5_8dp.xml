@@ -1,0 +1,458 @@
+<?xml version="1.0" encoding="windows-1252" standalone="yes"?>
+<Root Database="C:\CVRLab\Research\final CIE LMS V\Vlambda8dp\logCIE2008v10q_5_8dp.csv">
+  <Structure>
+    <Field>
+   <Field_Name>Field1</Field_Name>
+    </Field>
+    <Field>
+   <Field_Name>Field2</Field_Name>
+    </Field>
+  </Structure>
+  <Records>
+   <Record>
+     <Field1>390</Field1>
+     <Field2>-3.23942507</Field2>
+
+   </Record>
+   <Record>
+     <Field1>395</Field1>
+     <Field2>-2.82258914</Field2>
+
+   </Record>
+   <Record>
+     <Field1>400</Field1>
+     <Field2>-2.44747561</Field2>
+
+   </Record>
+   <Record>
+     <Field1>405</Field1>
+     <Field2>-2.12781150</Field2>
+
+   </Record>
+   <Record>
+     <Field1>410</Field1>
+     <Field2>-1.85388457</Field2>
+
+   </Record>
+   <Record>
+     <Field1>415</Field1>
+     <Field2>-1.64297659</Field2>
+
+   </Record>
+   <Record>
+     <Field1>420</Field1>
+     <Field2>-1.47095871</Field2>
+
+   </Record>
+   <Record>
+     <Field1>425</Field1>
+     <Field2>-1.33934676</Field2>
+
+   </Record>
+   <Record>
+     <Field1>430</Field1>
+     <Field2>-1.22021224</Field2>
+
+   </Record>
+   <Record>
+     <Field1>435</Field1>
+     <Field2>-1.11559611</Field2>
+
+   </Record>
+   <Record>
+     <Field1>440</Field1>
+     <Field2>-1.02890930</Field2>
+
+   </Record>
+   <Record>
+     <Field1>445</Field1>
+     <Field2>-0.96154264</Field2>
+
+   </Record>
+   <Record>
+     <Field1>450</Field1>
+     <Field2>-0.89526208</Field2>
+
+   </Record>
+   <Record>
+     <Field1>455</Field1>
+     <Field2>-0.83917973</Field2>
+
+   </Record>
+   <Record>
+     <Field1>460</Field1>
+     <Field2>-0.77080628</Field2>
+
+   </Record>
+   <Record>
+     <Field1>465</Field1>
+     <Field2>-0.69533120</Field2>
+
+   </Record>
+   <Record>
+     <Field1>470</Field1>
+     <Field2>-0.62977622</Field2>
+
+   </Record>
+   <Record>
+     <Field1>475</Field1>
+     <Field2>-0.57130341</Field2>
+
+   </Record>
+   <Record>
+     <Field1>480</Field1>
+     <Field2>-0.51141619</Field2>
+
+   </Record>
+   <Record>
+     <Field1>485</Field1>
+     <Field2>-0.45173752</Field2>
+
+   </Record>
+   <Record>
+     <Field1>490</Field1>
+     <Field2>-0.39815413</Field2>
+
+   </Record>
+   <Record>
+     <Field1>495</Field1>
+     <Field2>-0.33542032</Field2>
+
+   </Record>
+   <Record>
+     <Field1>500</Field1>
+     <Field2>-0.27817599</Field2>
+
+   </Record>
+   <Record>
+     <Field1>505</Field1>
+     <Field2>-0.22229041</Field2>
+
+   </Record>
+   <Record>
+     <Field1>510</Field1>
+     <Field2>-0.17048627</Field2>
+
+   </Record>
+   <Record>
+     <Field1>515</Field1>
+     <Field2>-0.12462489</Field2>
+
+   </Record>
+   <Record>
+     <Field1>520</Field1>
+     <Field2>-0.08324398</Field2>
+
+   </Record>
+   <Record>
+     <Field1>525</Field1>
+     <Field2>-0.05578174</Field2>
+
+   </Record>
+   <Record>
+     <Field1>530</Field1>
+     <Field2>-0.03701485</Field2>
+
+   </Record>
+   <Record>
+     <Field1>535</Field1>
+     <Field2>-0.02164824</Field2>
+
+   </Record>
+   <Record>
+     <Field1>540</Field1>
+     <Field2>-0.00585497</Field2>
+
+   </Record>
+   <Record>
+     <Field1>545</Field1>
+     <Field2>-0.00001459</Field2>
+
+   </Record>
+   <Record>
+     <Field1>550</Field1>
+     <Field2>-0.00307625</Field2>
+
+   </Record>
+   <Record>
+     <Field1>555</Field1>
+     <Field2>-0.00306726</Field2>
+
+   </Record>
+   <Record>
+     <Field1>560</Field1>
+     <Field2>-0.00929128</Field2>
+
+   </Record>
+   <Record>
+     <Field1>565</Field1>
+     <Field2>-0.01737245</Field2>
+
+   </Record>
+   <Record>
+     <Field1>570</Field1>
+     <Field2>-0.03045091</Field2>
+
+   </Record>
+   <Record>
+     <Field1>575</Field1>
+     <Field2>-0.05049367</Field2>
+
+   </Record>
+   <Record>
+     <Field1>580</Field1>
+     <Field2>-0.07884068</Field2>
+
+   </Record>
+   <Record>
+     <Field1>585</Field1>
+     <Field2>-0.10306456</Field2>
+
+   </Record>
+   <Record>
+     <Field1>590</Field1>
+     <Field2>-0.13355767</Field2>
+
+   </Record>
+   <Record>
+     <Field1>595</Field1>
+     <Field2>-0.17152227</Field2>
+
+   </Record>
+   <Record>
+     <Field1>600</Field1>
+     <Field2>-0.21537857</Field2>
+
+   </Record>
+   <Record>
+     <Field1>605</Field1>
+     <Field2>-0.26443144</Field2>
+
+   </Record>
+   <Record>
+     <Field1>610</Field1>
+     <Field2>-0.32118474</Field2>
+
+   </Record>
+   <Record>
+     <Field1>615</Field1>
+     <Field2>-0.38467149</Field2>
+
+   </Record>
+   <Record>
+     <Field1>620</Field1>
+     <Field2>-0.45438923</Field2>
+
+   </Record>
+   <Record>
+     <Field1>625</Field1>
+     <Field2>-0.52928032</Field2>
+
+   </Record>
+   <Record>
+     <Field1>630</Field1>
+     <Field2>-0.61840019</Field2>
+
+   </Record>
+   <Record>
+     <Field1>635</Field1>
+     <Field2>-0.71518374</Field2>
+
+   </Record>
+   <Record>
+     <Field1>640</Field1>
+     <Field2>-0.81519900</Field2>
+
+   </Record>
+   <Record>
+     <Field1>645</Field1>
+     <Field2>-0.91895571</Field2>
+
+   </Record>
+   <Record>
+     <Field1>650</Field1>
+     <Field2>-1.03656339</Field2>
+
+   </Record>
+   <Record>
+     <Field1>655</Field1>
+     <Field2>-1.16441796</Field2>
+
+   </Record>
+   <Record>
+     <Field1>660</Field1>
+     <Field2>-1.29761802</Field2>
+
+   </Record>
+   <Record>
+     <Field1>665</Field1>
+     <Field2>-1.43554842</Field2>
+
+   </Record>
+   <Record>
+     <Field1>670</Field1>
+     <Field2>-1.57799697</Field2>
+
+   </Record>
+   <Record>
+     <Field1>675</Field1>
+     <Field2>-1.72576784</Field2>
+
+   </Record>
+   <Record>
+     <Field1>680</Field1>
+     <Field2>-1.87930783</Field2>
+
+   </Record>
+   <Record>
+     <Field1>685</Field1>
+     <Field2>-2.03894953</Field2>
+
+   </Record>
+   <Record>
+     <Field1>690</Field1>
+     <Field2>-2.20557376</Field2>
+
+   </Record>
+   <Record>
+     <Field1>695</Field1>
+     <Field2>-2.36623143</Field2>
+
+   </Record>
+   <Record>
+     <Field1>700</Field1>
+     <Field2>-2.52672756</Field2>
+
+   </Record>
+   <Record>
+     <Field1>705</Field1>
+     <Field2>-2.68866950</Field2>
+
+   </Record>
+   <Record>
+     <Field1>710</Field1>
+     <Field2>-2.85572756</Field2>
+
+   </Record>
+   <Record>
+     <Field1>715</Field1>
+     <Field2>-3.02308558</Field2>
+
+   </Record>
+   <Record>
+     <Field1>720</Field1>
+     <Field2>-3.18659618</Field2>
+
+   </Record>
+   <Record>
+     <Field1>725</Field1>
+     <Field2>-3.34953676</Field2>
+
+   </Record>
+   <Record>
+     <Field1>730</Field1>
+     <Field2>-3.50933019</Field2>
+
+   </Record>
+   <Record>
+     <Field1>735</Field1>
+     <Field2>-3.66848991</Field2>
+
+   </Record>
+   <Record>
+     <Field1>740</Field1>
+     <Field2>-3.82797748</Field2>
+
+   </Record>
+   <Record>
+     <Field1>745</Field1>
+     <Field2>-3.98208752</Field2>
+
+   </Record>
+   <Record>
+     <Field1>750</Field1>
+     <Field2>-4.13672670</Field2>
+
+   </Record>
+   <Record>
+     <Field1>755</Field1>
+     <Field2>-4.28893609</Field2>
+
+   </Record>
+   <Record>
+     <Field1>760</Field1>
+     <Field2>-4.43887976</Field2>
+
+   </Record>
+   <Record>
+     <Field1>765</Field1>
+     <Field2>-4.58818707</Field2>
+
+   </Record>
+   <Record>
+     <Field1>770</Field1>
+     <Field2>-4.73471456</Field2>
+
+   </Record>
+   <Record>
+     <Field1>775</Field1>
+     <Field2>-4.88189978</Field2>
+
+   </Record>
+   <Record>
+     <Field1>780</Field1>
+     <Field2>-5.02433374</Field2>
+
+   </Record>
+   <Record>
+     <Field1>785</Field1>
+     <Field2>-5.16606881</Field2>
+
+   </Record>
+   <Record>
+     <Field1>790</Field1>
+     <Field2>-5.30661367</Field2>
+
+   </Record>
+   <Record>
+     <Field1>795</Field1>
+     <Field2>-5.44631531</Field2>
+
+   </Record>
+   <Record>
+     <Field1>800</Field1>
+     <Field2>-5.58327410</Field2>
+
+   </Record>
+   <Record>
+     <Field1>805</Field1>
+     <Field2>-5.71814994</Field2>
+
+   </Record>
+   <Record>
+     <Field1>810</Field1>
+     <Field2>-5.85389637</Field2>
+
+   </Record>
+   <Record>
+     <Field1>815</Field1>
+     <Field2>-5.98710276</Field2>
+
+   </Record>
+   <Record>
+     <Field1>820</Field1>
+     <Field2>-6.11720574</Field2>
+
+   </Record>
+   <Record>
+     <Field1>825</Field1>
+     <Field2>-6.24693205</Field2>
+
+   </Record>
+   <Record>
+     <Field1>830</Field1>
+     <Field2>-6.37529811</Field2>
+
+   </Record>
+ </Records>
+ </Root>
