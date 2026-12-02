@@ -1,0 +1,143 @@
+"""Wykres kolejnych pomiarów widmowych."""
+
+import csv
+import locale
+import tkinter as tk
+from pathlib import Path
+from tkinter import ttk
+
+from eye_one import MODE_NAMES, WAVELENGTHS
+
+
+TRACE_COLORS = ("#0072b2", "#d55e00", "#009e73", "#a945a0", "#8a6700", "#253553")
+CMF_STYLES = (("x̄", "#bc8989"), ("ȳ", "#78a386"), ("z̄", "#888fbd"))
+CMF_DISPLAY_MAX = 2.25
+
+
+def load_cmf(filename):
+    path = Path(__file__).with_name("cie") / filename
+    with path.open(newline="", encoding="ascii") as source:
+        return tuple(
+            (int(row[0]), *(float(value) if value != "NaN" else 0.0 for value in row[1:]))
+            for row in csv.reader(source)
+            if row
+        )
+
+
+class SpectrumPlot(ttk.LabelFrame):
+    def __init__(self, parent, mode, observer):
+        super().__init__(parent, text="Wykres widma", padding=(8, 6))
+        self.mode = mode
+        self.observer = observer
+        self.value_label = "Wartość SDK"
+        self.cmf = {
+            "2°": load_cmf("CIE_xyz_1931_2deg.csv"),
+            "10°": load_cmf("CIE_xyz_1964_10deg.csv"),
+        }
+        self.traces = {mode: [] for mode in MODE_NAMES}
+
+        toolbar = ttk.Frame(self)
+        toolbar.pack(fill="x", pady=(0, 4))
+        self.summary = ttk.Label(toolbar)
+        self.summary.pack(side="left")
+        self.clear_button = ttk.Button(toolbar, text="Wyczyść wykres", command=self.clear)
+        self.clear_button.pack(side="right")
+
+        self.canvas = tk.Canvas(self, height=245, background="white", highlightthickness=0)
+        self.canvas.pack(fill="both", expand=True)
+        self.canvas.bind("<Configure>", self.redraw)
+
+    def show_context(self, mode, observer):
+        self.mode = mode
+        self.observer = observer
+        self.redraw()
+
+    def add_trace(self, mode, spectrum, color):
+        self.traces[mode].append((spectrum, color))
+        self.redraw()
+
+    def clear(self):
+        self.traces[self.mode].clear()
+        self.redraw()
+
+    def redraw(self, _event=None):
+        traces = self.traces[self.mode]
+        self.summary.configure(text=f"{MODE_NAMES[self.mode]} • pomiary: {len(traces)}")
+        self.clear_button.configure(state="normal" if traces else "disabled")
+
+        canvas = self.canvas
+        canvas.delete("all")
+        left, top = 84, 25
+        right, bottom = canvas.winfo_width() - 60, canvas.winfo_height() - 41
+        if right <= left or bottom <= top:
+            return
+
+        low = min((min(trace) for trace, _ in traces), default=0)
+        high = max((max(trace) for trace, _ in traces), default=1)
+        low = min(0, low)
+        high = max(0, high)
+        if high == low:
+            high = 1
+
+        wavelength_min, wavelength_max = WAVELENGTHS[0], WAVELENGTHS[-1]
+
+        def x_pixel(wavelength):
+            ratio = (wavelength - wavelength_min) / (wavelength_max - wavelength_min)
+            return left + ratio * (right - left)
+
+        def y_pixel(value):
+            return bottom - (value - low) / (high - low) * (bottom - top)
+
+        grid, ink = "#dce2e8", "#304050"
+        for wavelength in (380, 430, 480, 530, 580, 630, 680, 730):
+            x = x_pixel(wavelength)
+            canvas.create_line(x, top, x, bottom, fill=grid)
+            canvas.create_text(x, bottom + 12, text=str(wavelength), fill=ink)
+
+        for tick in range(5):
+            value = low + (high - low) * tick / 4
+            y = y_pixel(value)
+            canvas.create_line(left, y, right, y, fill=grid)
+            label = locale.format_string("%.4g", value)
+            canvas.create_text(left - 8, y, text=label, anchor="e", fill=ink)
+
+        canvas.create_line(left, top, left, bottom, right, bottom, fill=ink)
+        canvas.create_text(left, 10, text=self.value_label, anchor="w", fill=ink)
+        canvas.create_text(
+            (left + right) / 2, bottom + 30, text="Długość fali [nm]", fill=ink
+        )
+
+        self.draw_cmf(x_pixel, left, top, right, bottom, ink)
+
+        for trace, color in traces:
+            coordinates = [
+                (x_pixel(wavelength), y_pixel(value))
+                for wavelength, value in zip(WAVELENGTHS, trace)
+            ]
+            canvas.create_line(*coordinates, fill=color, width=2, tags=("spectrum",))
+
+    def draw_cmf(self, x_pixel, left, top, right, bottom, ink):
+        canvas = self.canvas
+
+        def y_pixel(value):
+            return bottom - value / CMF_DISPLAY_MAX * (bottom - top)
+
+        canvas.create_line(right, top, right, bottom, fill="#818995")
+        canvas.create_text(right, 10, text=f"Składowe CIE {self.observer}", anchor="e", fill=ink)
+        for value in (0, 0.5, 1, 1.5, 2):
+            y = y_pixel(value)
+            canvas.create_line(right, y, right + 4, y, fill="#818995")
+            canvas.create_text(
+                right + 8, y, text=locale.format_string("%g", value), anchor="w", fill=ink
+            )
+
+        samples = [
+            row for row in self.cmf[self.observer]
+            if WAVELENGTHS[0] <= row[0] <= WAVELENGTHS[-1]
+        ]
+        for column, (label, color) in enumerate(CMF_STYLES, start=1):
+            coordinates = [(x_pixel(row[0]), y_pixel(row[column])) for row in samples]
+            canvas.create_line(*coordinates, fill=color, width=1, dash=(4, 3), tags=("cmf",))
+            legend_x = (left + right) / 2 + (column - 2) * 55 - 18
+            canvas.create_line(legend_x, 10, legend_x + 21, 10, fill=color, dash=(4, 3))
+            canvas.create_text(legend_x + 25, 10, text=label, anchor="w", fill=ink)

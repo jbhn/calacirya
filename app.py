@@ -1,0 +1,351 @@
+"""Okno pomiarowe Eye-One Pro."""
+
+import locale
+import math
+import tkinter as tk
+from concurrent.futures import ThreadPoolExecutor
+from queue import Empty, SimpleQueue
+from threading import Event
+from tkinter import messagebox, ttk
+
+from argyll_backend import ARGYLL_ILLUMINANTS, Argyll
+from color_plots import ColorPlots, chromaticity
+from eye_one import AMBIENT, MODE_NAMES, OBSERVERS, REFLECTANCE, WHITE_XY, EyeOne
+from spectrum_plot import TRACE_COLORS, SpectrumPlot
+
+
+OUTPUTS = ("Widmo", "XYZ", "Lab")
+BACKENDS = {"ArgyllCMS": Argyll, "X-Rite SDK": EyeOne}
+WAITING_STATUS = "Czekam na naciśnięcie przycisku na głowicy iOne."
+GUIDANCE = {
+    REFLECTANCE: (
+        "Do kalibracji połóż głowicę na białej płytce kalibracyjnej.",
+        "Do pomiaru przyłóż głowicę do próbki.",
+    ),
+    AMBIENT: (
+        "Do kalibracji załóż nasadkę do światła padającego i umieść głowicę w ciemności.",
+        "Do pomiaru skieruj nasadkę w stronę mierzonego światła.",
+    ),
+}
+
+
+def measurement_details(mode, observer, illuminant, white_y):
+    header = f"{MODE_NAMES[mode]} • obserwator {observer}"
+    if mode == REFLECTANCE:
+        header += f" • iluminant {illuminant}"
+    elif white_y is not None:
+        formatted_y = locale.format_string("%g", white_y)
+        header += f" • biel Lab {illuminant}, Yₙ = {formatted_y} (w skali Y)"
+    return header
+
+
+def format_result(outputs, data):
+    labels = {"Widmo": "Widmo:", "XYZ": "XYZ:", "Lab": "L a b:"}
+    decimal = locale.localeconv()["decimal_point"]
+    return "\n".join(
+        "\t".join((labels[name], *(f"{value:.9g}".replace(".", decimal) for value in data[name])))
+        for name in OUTPUTS
+        if name in outputs and name in data
+    )
+
+
+class App:
+    def __init__(self, root):
+        self.root = root
+        self.sdk = None
+        self.sdk_name = None
+        self.chart_history = {}
+        self.worker = ThreadPoolExecutor(max_workers=1)
+        self.pending = None
+        self.cancel_measurement = None
+        self.waiting_for_button = Event()
+        self.series_results = SimpleQueue()
+        self.result_notice = ""
+        self.measurement_counts = dict.fromkeys(MODE_NAMES, 0)
+        root.title("Eye-One — pomiar")
+        root.minsize(660, 650)
+        root.geometry("900x750")
+        root.protocol("WM_DELETE_WINDOW", self.close)
+
+        self.mode = tk.StringVar(value=MODE_NAMES[REFLECTANCE])
+        self.backend = tk.StringVar(value="ArgyllCMS")
+        self.observer = tk.StringVar(value="2°")
+        self.illuminant = tk.StringVar(value="D50")
+        self.white_y = tk.StringVar(value="100")
+        self.outputs = {name: tk.BooleanVar(value=True) for name in OUTPUTS}
+        self.status = tk.StringVar(value="Podłącz Eye-One i sprawdź połączenie.")
+
+        page = ttk.Frame(root, padding=16)
+        page.pack(fill="both", expand=True)
+        page.columnconfigure(0, weight=1)
+
+        settings = ttk.LabelFrame(page, text="Ustawienia pomiaru", padding=10)
+        settings.grid(row=0, column=0, sticky="ew")
+        settings.columnconfigure(0, weight=1)
+        fields = (
+            ("Tryb", self.mode, tuple(MODE_NAMES.values()), 22),
+            ("Obserwator", self.observer, tuple(OBSERVERS), 9),
+            ("Iluminant", self.illuminant, tuple(WHITE_XY), 10),
+            ("Obsługa urządzenia", self.backend, tuple(BACKENDS), 14),
+        )
+        self.controls = []
+        for column, (label, variable, values, width) in enumerate(fields):
+            ttk.Label(settings, text=label).grid(row=0, column=column, sticky="w")
+            combo = ttk.Combobox(
+                settings, textvariable=variable, values=values, width=width, state="readonly"
+            )
+            combo.grid(row=1, column=column, padx=(0, 12), pady=(3, 0), sticky="ew")
+            self.controls.append((combo, "readonly"))
+            if variable is self.illuminant:
+                self.illuminant_box = combo
+
+        self.white_frame = ttk.Frame(settings)
+        self.white_frame.grid(row=2, column=0, columnspan=4, sticky="w", pady=(8, 0))
+        ttk.Label(self.white_frame, text="Yₙ bieli Lab (w skali Y)").pack(side="left")
+        white_entry = ttk.Entry(self.white_frame, textvariable=self.white_y, width=9)
+        white_entry.pack(side="left", padx=(8, 0))
+        self.controls.append((white_entry, "normal"))
+
+        formats = ttk.Frame(page, padding=(0, 10))
+        formats.grid(row=1, column=0, sticky="ew")
+        ttk.Label(formats, text="Wynik").pack(side="left", padx=(0, 10))
+        for name, enabled in self.outputs.items():
+            check = ttk.Checkbutton(
+                formats, text=name, variable=enabled, command=self.refresh_options
+            )
+            check.pack(side="left", padx=(0, 12))
+            self.controls.append((check, "normal"))
+
+        self.guidance = ttk.Label(page, wraplength=590, justify="left")
+        self.guidance.grid(row=2, column=0, sticky="w", pady=(0, 10))
+        actions = ttk.Frame(page)
+        actions.grid(row=3, column=0, sticky="ew", pady=(0, 12))
+        for label, command in (
+            ("Sprawdź połączenie", self.connect),
+            ("Kalibruj", self.calibrate),
+        ):
+            button = ttk.Button(actions, text=label, command=command)
+            button.pack(side="left", padx=(0, 8))
+            self.controls.append((button, "normal"))
+        self.measure_button = ttk.Button(actions, text="Mierz", command=self.toggle_measurement)
+        self.measure_button.pack(side="left")
+
+        result_bar = ttk.Frame(page)
+        result_bar.grid(row=4, column=0, sticky="ew", pady=(0, 4))
+        ttk.Label(result_bar, text="Wynik pomiaru").pack(side="left")
+        ttk.Button(result_bar, text="Kopiuj wynik", command=self.copy_result).pack(side="right")
+        self.details = ttk.Label(page, wraplength=600)
+        self.details.grid(row=5, column=0, sticky="w")
+        result_panel = ttk.Frame(page)
+        result_panel.grid(row=6, column=0, sticky="new", pady=(3, 10))
+        result_panel.columnconfigure(0, weight=1)
+        self.result = tk.Text(
+            result_panel, state="disabled", wrap="none", font="TkFixedFont", height=4, tabs=(104,)
+        )
+        self.result.grid(row=0, column=0, sticky="ew")
+        scroll = ttk.Scrollbar(result_panel, orient="horizontal", command=self.result.xview)
+        scroll.grid(row=1, column=0, sticky="ew")
+        self.result.configure(xscrollcommand=scroll.set)
+
+        self.charts = ttk.Notebook(page)
+        self.charts.grid(row=7, column=0, sticky="nsew")
+        mode, observer = self.selected_mode(), self.observer.get()
+        self.plot = SpectrumPlot(self.charts, mode, observer)
+        self.color_plots = ColorPlots(self.charts, mode, observer, self.plot.cmf)
+        self.charts.add(self.plot, text="Widmo")
+        self.charts.add(self.color_plots, text="x–y i a*–b*")
+        page.rowconfigure(7, weight=1)
+        self.mode.trace_add("write", self.refresh_options)
+        self.observer.trace_add("write", self.refresh_options)
+        self.backend.trace_add("write", self.refresh_options)
+        self.refresh_options()
+
+        ttk.Label(page, textvariable=self.status, wraplength=590, justify="left").grid(
+            row=8, column=0, sticky="w", pady=(8, 0)
+        )
+
+    def selected_mode(self):
+        return AMBIENT if self.mode.get() == MODE_NAMES[AMBIENT] else REFLECTANCE
+
+    def refresh_options(self, *_):
+        mode = self.selected_mode()
+        backend = self.backend.get()
+        argyll = backend == "ArgyllCMS"
+        illuminants = ARGYLL_ILLUMINANTS if argyll and mode == REFLECTANCE else tuple(WHITE_XY)
+        self.illuminant_box.configure(values=illuminants)
+        if self.illuminant.get() not in illuminants:
+            self.illuminant.set("D50")
+        if backend not in self.chart_history:
+            self.chart_history[backend] = (
+                {key: [] for key in MODE_NAMES},
+                {key: [] for key in MODE_NAMES},
+                dict.fromkeys(MODE_NAMES, 0),
+            )
+        self.plot.traces, self.color_plots.points, self.measurement_counts = self.chart_history[backend]
+        self.plot.value_label = (
+            ("Odbicie [%]" if mode == REFLECTANCE else "Natężenie widmowe [mW/(m²·nm)]")
+            if argyll else "Wartość SDK"
+        )
+        if mode == AMBIENT:
+            self.white_frame.grid()
+        else:
+            self.white_frame.grid_remove()
+        self.guidance.configure(text="\n".join(GUIDANCE[mode]))
+        self.plot.show_context(mode, self.observer.get())
+        self.color_plots.show_context(mode, self.observer.get())
+
+    def run(self, action, callback, status, *, on_result=None):
+        for widget, _ in self.controls:
+            widget.configure(state="disabled")
+        self.status.set(status)
+        if on_result is None:
+            self.measure_button.configure(state="disabled")
+        else:
+            self.measure_button.configure(text="Zatrzymaj pomiary")
+        self.pending = self.worker.submit(self.call_sdk, action, self.backend.get())
+        self.root.after(40, self.finish, callback, on_result)
+
+    def call_sdk(self, action, backend):
+        if self.sdk is None or self.sdk_name != backend:
+            self.sdk = BACKENDS[backend]()
+            self.sdk_name = backend
+        return action(self.sdk)
+
+    def finish(self, callback, on_result):
+        done = self.pending.done()
+        if on_result is not None:
+            while True:
+                try:
+                    result = self.series_results.get_nowait()
+                except Empty:
+                    break
+                on_result(result)
+        if not done:
+            if self.cancel_measurement is not None and not self.cancel_measurement.is_set():
+                note = f"\n{self.result_notice}" if self.result_notice else ""
+                if self.waiting_for_button.is_set():
+                    self.status.set(WAITING_STATUS + note)
+                elif self.status.get().startswith(WAITING_STATUS):
+                    self.status.set("Pomiar…" + note)
+            self.root.after(40, self.finish, callback, on_result)
+            return
+        future, self.pending = self.pending, None
+        self.cancel_measurement = None
+        self.measure_button.configure(text="Mierz", state="normal")
+        for widget, state in self.controls:
+            widget.configure(state=state)
+        try:
+            result = future.result()
+        except Exception as exc:
+            self.status.set("Operacja zakończona błędem.")
+            messagebox.showerror("Eye-One", str(exc), parent=self.root)
+        else:
+            callback(result)
+
+    def connect(self):
+        backend = self.backend.get()
+
+        def show_info(info):
+            serial, version, supported = info
+            if backend == "ArgyllCMS":
+                self.status.set(f"ArgyllCMS {version} • połączono z {serial}")
+                return
+            device = f"Eye-One • nr seryjny {serial or '—'} • SDK {version or '—'}"
+            modes = ", ".join(label.lower() for key, label in MODE_NAMES.items() if key in supported)
+            self.status.set(f"{device}\nDostępne tryby: {modes or 'brak na liście SDK'}")
+
+        self.run(lambda sdk: sdk.device_info(), show_info, "Sprawdzanie połączenia…")
+
+    def calibrate(self):
+        mode = self.selected_mode()
+        self.run(
+            lambda sdk: sdk.calibrate(mode),
+            lambda _: self.status.set(f"Kalibracja zakończona • {MODE_NAMES[mode]}"),
+            "Kalibracja…",
+        )
+
+    def toggle_measurement(self):
+        if self.cancel_measurement is not None:
+            self.stop_measurement()
+        else:
+            self.measure()
+
+    def measure(self):
+        mode = self.selected_mode()
+        observer = self.observer.get()
+        illuminant = self.illuminant.get()
+        backend = self.backend.get()
+        outputs = tuple(name for name, enabled in self.outputs.items() if enabled.get())
+
+        white_y = None
+        if mode == AMBIENT:
+            try:
+                white_y = float(self.white_y.get().replace(",", "."))
+                if not math.isfinite(white_y) or white_y <= 0:
+                    raise ValueError
+            except ValueError:
+                self.status.set("Wpisz dodatnią, skończoną wartość Yₙ dla bieli odniesienia Lab.")
+                return
+
+        def show_result(measurement):
+            data, errors = measurement
+            text = format_result(outputs, data)
+            details = f"{backend} • {measurement_details(mode, observer, illuminant, white_y)}"
+            self.details.configure(text=details)
+            self.result.configure(state="normal")
+            self.result.delete("1.0", "end")
+            self.result.insert("1.0", text)
+            self.result.configure(state="disabled")
+            self.result.xview_moveto(0)
+            xyz, lab = data.get("XYZ"), data.get("Lab")
+            xy = chromaticity(xyz) if xyz is not None else None
+            if xyz is not None and xy is None:
+                errors["x–y"] = "Brak x–y dla zerowej sumy XYZ lub ujemnej składowej."
+            self.measurement_counts[mode] += 1
+            number = self.measurement_counts[mode]
+            color = TRACE_COLORS[(number - 1) % len(TRACE_COLORS)]
+            if "Widmo" in data:
+                self.plot.add_trace(mode, data["Widmo"], color)
+            self.color_plots.add_measurement(mode, number, color, xy, lab, details)
+            self.result_notice = "\n".join(dict.fromkeys(errors.values()))
+
+        cancel = self.cancel_measurement = Event()
+        self.result_notice = ""
+        self.run(
+            lambda sdk: sdk.measure_series(
+                mode, observer, illuminant, white_y, OUTPUTS,
+                cancel=cancel, waiting=self.waiting_for_button, on_result=self.series_results.put,
+            ),
+            lambda _: self.status.set("Pomiary zatrzymane."),
+            "Przygotowywanie pomiaru…",
+            on_result=show_result,
+        )
+
+    def stop_measurement(self):
+        self.cancel_measurement.set()
+        self.measure_button.configure(state="disabled")
+        self.status.set("Zatrzymywanie pomiarów…")
+
+    def copy_result(self):
+        text = self.result.get("1.0", "end-1c")
+        if text:
+            self.root.clipboard_clear()
+            self.root.clipboard_append(text)
+            if self.pending is None:
+                self.status.set("Wynik skopiowany.")
+
+    def close(self):
+        if self.pending is not None:
+            if self.cancel_measurement is not None:
+                self.stop_measurement()
+            self.root.after(100, self.close)
+            return
+        self.worker.shutdown(wait=False)
+        self.root.destroy()
+
+
+if __name__ == "__main__":
+    locale.setlocale(locale.LC_NUMERIC, "")
+    window = tk.Tk()
+    App(window)
+    window.mainloop()
