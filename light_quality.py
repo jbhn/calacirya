@@ -44,7 +44,7 @@ def light_quality(spectrum):
     else:
         reference = None
     if reference is not None and math.dist(uv, chromaticity_uv(reference)) <= 0.0054:
-        value = float(colour.colour_rendering_index(sd, method="CIE 1995"))
+        value = float(colour.colour_rendering_index(sd))
         if math.isfinite(value):
             ra = value
     return float(cct), ra

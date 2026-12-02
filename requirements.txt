@@ -1,1 +1,1 @@
-colour-science==0.4.7
+colour-science>=0.4.6,<0.4.8
