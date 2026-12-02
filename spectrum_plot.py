@@ -2,11 +2,13 @@
 
 import csv
 import locale
+import math
 import tkinter as tk
+from itertools import groupby
 from pathlib import Path
 from tkinter import ttk
 
-from eye_one import MODE_NAMES, WAVELENGTHS
+from eye_one import AMBIENT, MODE_NAMES, WAVELENGTHS
 
 
 TRACE_COLORS = ("#0072b2", "#d55e00", "#009e73", "#a945a0", "#8a6700", "#253553")
@@ -42,14 +44,23 @@ class SpectrumPlot(ttk.LabelFrame):
         self.summary.pack(side="left")
         self.clear_button = ttk.Button(toolbar, text="Wyczyść wykres", command=self.clear)
         self.clear_button.pack(side="right")
+        self.log_scale = tk.BooleanVar(self, value=False)
+        self.log_toggle = ttk.Checkbutton(
+            toolbar, text="Skala logarytmiczna Y", variable=self.log_scale, command=self.redraw
+        )
 
         self.canvas = tk.Canvas(self, height=245, background="white", highlightthickness=0)
         self.canvas.pack(fill="both", expand=True)
         self.canvas.bind("<Configure>", self.redraw)
+        self.show_context(mode, observer)
 
     def show_context(self, mode, observer):
         self.mode = mode
         self.observer = observer
+        if mode == AMBIENT:
+            self.log_toggle.pack(side="right", padx=(0, 8))
+        else:
+            self.log_toggle.pack_forget()
         self.redraw()
 
     def add_trace(self, mode, spectrum, color):
@@ -62,7 +73,20 @@ class SpectrumPlot(ttk.LabelFrame):
 
     def redraw(self, _event=None):
         traces = self.traces[self.mode]
-        self.summary.configure(text=f"{MODE_NAMES[self.mode]} • pomiary: {len(traces)}")
+        logarithmic = self.mode == AMBIENT and self.log_scale.get()
+        if logarithmic:
+            traces = [
+                (
+                    tuple(
+                        math.log10(value) if value > 0 and math.isfinite(value) else None
+                        for value in trace
+                    ),
+                    color,
+                )
+                for trace, color in traces
+            ]
+        summary = f"{MODE_NAMES[self.mode]} • pomiary: {len(traces)}"
+        self.summary.configure(text=summary)
         self.clear_button.configure(state="normal" if traces else "disabled")
 
         canvas = self.canvas
@@ -72,12 +96,19 @@ class SpectrumPlot(ttk.LabelFrame):
         if right <= left or bottom <= top:
             return
 
-        low = min((min(trace) for trace, _ in traces), default=0)
-        high = max((max(trace) for trace, _ in traces), default=1)
-        low = min(0, low)
-        high = max(0, high)
-        if high == low:
-            high = 1
+        if logarithmic:
+            values = [value for trace, _ in traces for value in trace if value is not None]
+            low = math.floor(min(values, default=0))
+            high = max(low + 1, math.ceil(max(values, default=1)))
+            step = math.ceil((high - low) / 5)
+            high = low + step * math.ceil((high - low) / step)
+            ticks = range(low, high + 1, step)
+        else:
+            low = min(0, min((min(trace) for trace, _ in traces), default=0))
+            high = max(0, max((max(trace) for trace, _ in traces), default=1))
+            if high == low:
+                high = 1
+            ticks = [low + (high - low) * tick / 4 for tick in range(5)]
 
         wavelength_min, wavelength_max = WAVELENGTHS[0], WAVELENGTHS[-1]
 
@@ -94,11 +125,10 @@ class SpectrumPlot(ttk.LabelFrame):
             canvas.create_line(x, top, x, bottom, fill=grid)
             canvas.create_text(x, bottom + 12, text=str(wavelength), fill=ink)
 
-        for tick in range(5):
-            value = low + (high - low) * tick / 4
+        for value in ticks:
             y = y_pixel(value)
             canvas.create_line(left, y, right, y, fill=grid)
-            label = locale.format_string("%.4g", value)
+            label = f"1e{value:+d}" if logarithmic else locale.format_string("%.4g", value)
             canvas.create_text(left - 8, y, text=label, anchor="e", fill=ink)
 
         canvas.create_line(left, top, left, bottom, right, bottom, fill=ink)
@@ -110,11 +140,19 @@ class SpectrumPlot(ttk.LabelFrame):
         self.draw_cmf(x_pixel, left, top, right, bottom, ink)
 
         for trace, color in traces:
-            coordinates = [
-                (x_pixel(wavelength), y_pixel(value))
-                for wavelength, value in zip(WAVELENGTHS, trace)
-            ]
-            canvas.create_line(*coordinates, fill=color, width=2, tags=("spectrum",))
+            samples = zip(WAVELENGTHS, trace)
+            for valid, segment in groupby(samples, key=lambda sample: sample[1] is not None):
+                if valid:
+                    coordinates = [
+                        (x_pixel(wavelength), y_pixel(value)) for wavelength, value in segment
+                    ]
+                    if len(coordinates) == 1:
+                        x, y = coordinates[0]
+                        canvas.create_oval(
+                            x - 2, y - 2, x + 2, y + 2, fill=color, outline="", tags=("spectrum",)
+                        )
+                    else:
+                        canvas.create_line(*coordinates, fill=color, width=2, tags=("spectrum",))
 
     def draw_cmf(self, x_pixel, left, top, right, bottom, ink):
         canvas = self.canvas
