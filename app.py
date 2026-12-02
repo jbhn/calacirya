@@ -18,16 +18,6 @@ from spectrum_plot import TRACE_COLORS, SpectrumPlot
 OUTPUTS = ("Widmo", "XYZ", "Lab")
 BACKENDS = {"ArgyllCMS": Argyll, "X-Rite SDK": EyeOne}
 WAITING_STATUS = "Czekam na naciśnięcie przycisku na głowicy iOne."
-GUIDANCE = {
-    REFLECTANCE: (
-        "Do kalibracji połóż głowicę na białej płytce kalibracyjnej.",
-        "Do pomiaru przyłóż głowicę do próbki.",
-    ),
-    AMBIENT: (
-        "Do kalibracji załóż nasadkę do światła padającego i umieść głowicę w ciemności.",
-        "Do pomiaru skieruj nasadkę w stronę mierzonego światła.",
-    ),
-}
 
 
 def measurement_details(mode, observer, illuminant, white_y):
@@ -123,8 +113,6 @@ class App:
             self.controls.append((check, "normal"))
         ttk.Button(formats, text="Kopiuj wynik", command=self.copy_result).pack(side="right")
 
-        self.guidance = ttk.Label(settings, wraplength=365, justify="left")
-        self.guidance.grid(row=6, column=0, columnspan=2, sticky="w", pady=(4, 0))
         actions = ttk.Frame(settings)
         actions.grid(row=5, column=0, columnspan=2, sticky="w", pady=(4, 0))
         for label, command in (
@@ -196,7 +184,6 @@ class App:
             self.white_frame.grid()
         else:
             self.white_frame.grid_remove()
-        self.guidance.configure(text="\n".join(GUIDANCE[mode]))
         self.plot.show_context(mode, self.observer.get())
         self.color_plots.show_context(mode, self.observer.get())
 
