@@ -54,9 +54,8 @@ try {
         --add-data "$root/build/release-version.txt:." --copy-metadata colour-science --copy-metadata numpy `
         --specpath build app.py
     if ($LASTEXITCODE -ne 0) { throw 'PyInstaller zakończył się błędem.' }
-    if (-not (Test-Path -LiteralPath dist/Calacirya/_internal/_tk_data/tk.tcl)) {
-        throw 'PyInstaller nie dołączył Tcl/Tk. Sprawdź tkinter używanego Pythona.'
-    }
+    # Tk 9 can embed its scripts in the DLL. The smoke test below verifies
+    # that Tk initializes for both embedded and separate script layouts.
     Copy-Item -LiteralPath $argyll -Destination dist/Calacirya/argyll -Recurse
     Copy-Item -LiteralPath LICENSE, installer/third-party.txt -Destination dist/Calacirya
     $pythonLicense = & $Python -B -c "import sys; from pathlib import Path; print(Path(sys.base_prefix, 'LICENSE.txt'))"
