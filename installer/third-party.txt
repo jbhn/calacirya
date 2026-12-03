@@ -1,0 +1,15 @@
+Calacirya: GNU AGPL v3
+Źródła i skrypty budowania: https://github.com/jbhn/calacirya/releases
+
+ArgyllCMS 3.5.0, Copyright Graeme W. Gill, GNU AGPL v3.
+Dokumentacja i licencje podzespołów: argyll/doc/ArgyllDoc.html.
+Oryginalna licencja: argyll/License.txt.
+
+Sterownik libusb-win32: GPL v2 lub nowsza dla sterownika.
+Instalator sterownika ArgyllCMS oparty na libwdi: LGPL v3 lub nowsza.
+Informacje i licencje: argyll/doc/ArgyllDoc.html i argyll/usb/bin/libusb-win32-bin-README.txt.
+Odpowiadające archiwa źródeł są dostępne przy wydaniu Calacirya.
+Źródła upstream:
+https://www.argyllcms.com/downloadsrc.html
+https://www.argyllcms.com/libusb-win32-src-1.2.7.3.zip
+https://www.argyllcms.com/ArgyllCMS_install_USB.zip

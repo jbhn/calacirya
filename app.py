@@ -2,6 +2,7 @@
 
 import locale
 import math
+import sys
 import tkinter as tk
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -14,6 +15,7 @@ from color_plots import ColorPlots, chromaticity
 from sample_comparison import SampleComparison
 from eye_one import AMBIENT, MODE_NAMES, OBSERVERS, REFLECTANCE, WHITE_XY, EyeOne
 from light_quality import light_quality
+from release_updates import check_for_update
 from spectrum_plot import TRACE_COLORS, SpectrumPlot
 
 
@@ -464,5 +466,30 @@ class App:
 if __name__ == "__main__":
     locale.setlocale(locale.LC_NUMERIC, "")
     window = tk.Tk()
-    App(window)
-    window.mainloop()
+    smoke_test = sys.argv[1:] == ["--smoke-test"]
+    if smoke_test:
+        window.withdraw()
+    app = App(window)
+    if smoke_test:
+        import subprocess
+        import colour
+        from argyll_backend import find_spotread
+        from eye_one import WAVELENGTHS
+
+        executable = find_spotread()
+        if not executable:
+            raise RuntimeError("Brak spotread w pakiecie.")
+        help_result = subprocess.run(
+            [executable, "-?"], stdin=subprocess.DEVNULL, capture_output=True,
+            timeout=15, creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0,
+        )
+        if b"Measure spot values" not in help_result.stdout + help_result.stderr:
+            raise RuntimeError("Nie udało się uruchomić spotread.")
+        d65 = colour.SDS_ILLUMINANTS["D65"]
+        cct, ra = light_quality([d65[wavelength] for wavelength in WAVELENGTHS])
+        if not 6450 < cct < 6550 or ra is None or ra < 98:
+            raise RuntimeError("Nie udało się obliczyć CCT i CRI.")
+        app.close()
+    else:
+        check_for_update(window)
+        window.mainloop()

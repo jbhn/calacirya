@@ -28,8 +28,9 @@ TIMEOUT = 45
 
 def find_spotread():
     root = Path(__file__).resolve().parent
+    app_dir = Path(sys.executable).parent if getattr(sys, "frozen", False) else root
     name = "spotread.exe" if sys.platform == "win32" else "spotread"
-    for folder in (root, root / "argyll" / "bin"):
+    for folder in (app_dir, app_dir / "argyll" / "bin", root):
         path = folder / name
         if path.is_file():
             return str(path)

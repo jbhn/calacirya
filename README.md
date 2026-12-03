@@ -2,6 +2,47 @@
 
 <img src="images/calacirya-logo.svg" alt="Logo Calacirya" width="96">
 
+## Windows 11 x64
+
+Pobierz instalator `Calacirya-…-Windows-x64-Setup.exe` lub wersję przenośną
+z [GitHub Releases](https://github.com/jbhn/calacirya/releases). Oba warianty
+zawierają środowisko Pythona, zależności oraz ArgyllCMS 3.5.0. Wersję
+przenośną rozpakuj w całości i uruchom `Calacirya.exe`.
+
+Polski instalator pozwala wybrać instalację dla bieżącego użytkownika albo
+dla wszystkich użytkowników. Na współdzielonym komputerze administrator
+może zainstalować aplikację raz dla wszystkich. Sterownik USB ArgyllCMS
+instaluje się na poziomie systemu i wymaga uprawnień administratora w obu
+trybach. Podłącz głowicę i uruchom instalator sterownika z końcowej strony
+kreatora, z menu Start albo z folderu `argyll\usb` w wersji przenośnej.
+Jeśli urządzenie korzysta z innego sterownika, wybierz sterownik ArgyllCMS
+w Menedżerze urządzeń zgodnie z [instrukcją ArgyllCMS](https://www.argyllcms.com/doc/Installing_MSWindows.html).
+Deinstalator Calacirya pozostawia systemowy sterownik do użytku przez inne aplikacje.
+
+Spakowana aplikacja sprawdza najnowsze stabilne wydanie GitHub w tle przy
+uruchomieniu. Powiadomienie otwiera stronę wydania po potwierdzeniu.
+
+## Budowanie wydania Windows
+
+Na Windowsie z Pythonem 3.14 x64 oraz [Inno Setup](https://jrsoftware.org/inno-setup/downloads)
+wykonaj w folderze projektu:
+
+```powershell
+python -m pip install -r requirements.txt pyinstaller==6.22.3
+.\installer\build.ps1 -Version 0.1.0
+```
+
+Wyniki znajdziesz w `dist/release`. Skrypt weryfikuje sumę paczki ArgyllCMS,
+buduje aplikację przez PyInstaller w trybie `--onedir --windowed` i testuje
+spakowane GUI, `spotread` oraz obliczenia CCT/CRI przed kompilacją instalatora.
+Parametry `-Python` i `-Iscc` przyjmują ścieżki do konkretnych narzędzi.
+Tag w formacie `v0.1.0` uruchamia GitHub Actions i tworzy szkic wydania
+z instalatorem, ZIP-em przenośnym, źródłami Calacirya, ArgyllCMS i sterowników
+oraz sumami SHA-256. Po sprawdzeniu szkicu opublikuj go na GitHubie.
+
+Calacirya jest udostępniana na licencji [GNU AGPL v3](LICENSE).
+Informacje o dołączonych składnikach są w [third-party.txt](installer/third-party.txt).
+
 Graficzna aplikacja dla spektrofotometru X-Rite / GretagMacbeth Eye-One Pro. Obsługuje ArgyllCMS 3.5 oraz Eye-One SDK 3.4.3. Wymaga Pythona 3.10 lub nowszego z Tcl/Tk. Do uruchomienia wystarczy `python app.py` w folderze programu.
 
 ## ArgyllCMS na Windows 11
