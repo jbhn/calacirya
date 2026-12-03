@@ -116,6 +116,16 @@ class SampleComparison:
 
     def add_reference(self, index, lab):
         self.references[index] = lab
+        text = "\n".join(
+            "\t".join(locale.format_string("%.2f", value) for value in self.references[row])
+            if row in self.references else ""
+            for row in range(max(self.references) + 1)
+        )
+        state = self.input.cget("state")
+        self.input.configure(state="normal")
+        self.input.delete("1.0", "end")
+        self.input.insert("1.0", text)
+        self.input.configure(state=state)
         for entry in self.series.values():
             if index < entry[1]:
                 self.update_row(entry, index)
