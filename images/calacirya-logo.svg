@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254" role="img" aria-labelledby="title">
+  <title id="title">Calacirya — biała smuga w granatowej szczelinie</title>
+  <defs>
+    <linearGradient id="navy" x1="0" y1="0" x2="0.84" y2="1">
+      <stop offset="0" stop-color="#12203e"/>
+      <stop offset="1" stop-color="#091330"/>
+    </linearGradient>
+    <radialGradient id="plane" gradientUnits="userSpaceOnUse" cx="635" cy="610" r="620">
+      <stop offset="0" stop-color="#263655"/>
+      <stop offset="0.65" stop-color="#142345"/>
+      <stop offset="1" stop-color="#101c39"/>
+    </radialGradient>
+    <clipPath id="tile">
+      <rect x="55" y="69" width="1145" height="1127" rx="182"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <path d="M55 69h1145v1127H55Z" fill="url(#navy)"/>
+    <path d="M55 69H927L325 1196H55Z" fill="url(#plane)"/>
+    <path d="M105 659
+             C319 651 492 641 626 625
+             C812 607 1009 581 1151 586
+             C982 596 807 621 628 638
+             C467 654 278 663 105 659Z" fill="#fff"/>
+  </g>
+</svg>

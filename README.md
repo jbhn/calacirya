@@ -1,4 +1,6 @@
-# Eye-One — pomiar
+# Calacirya
+
+<img src="images/calacirya-logo.svg" alt="Logo Calacirya" width="96">
 
 Graficzna aplikacja dla spektrofotometru X-Rite / GretagMacbeth Eye-One Pro. Obsługuje ArgyllCMS 3.5 oraz Eye-One SDK 3.4.3. Wymaga Pythona 3.10 lub nowszego z Tcl/Tk. Do uruchomienia wystarczy `python app.py` w folderze programu.
 

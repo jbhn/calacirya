@@ -1,9 +1,10 @@
-"""Okno pomiarowe Eye-One Pro."""
+"""Okno pomiarowe Calacirya."""
 
 import locale
 import math
 import tkinter as tk
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from queue import Empty, SimpleQueue
 from threading import Event
 from tkinter import messagebox, ttk
@@ -17,6 +18,7 @@ from spectrum_plot import TRACE_COLORS, SpectrumPlot
 
 
 OUTPUTS = ("Widmo", "XYZ", "Lab")
+APP_NAME = "Calacirya"
 BACKENDS = {"ArgyllCMS": Argyll, "X-Rite SDK": EyeOne}
 WAITING_STATUS = "Czekam na naciśnięcie przycisku na głowicy iOne."
 
@@ -54,7 +56,7 @@ class App:
         self.series_results = SimpleQueue()
         self.result_notice = ""
         self.measurement_counts = dict.fromkeys(MODE_NAMES, 0)
-        root.title("Eye-One — pomiar")
+        root.title(APP_NAME)
         root.minsize(780, 480)
         root.geometry("940x620")
         root.protocol("WM_DELETE_WINDOW", self.close)
@@ -66,6 +68,16 @@ class App:
         self.white_y = tk.StringVar(value="100")
         self.outputs = {name: tk.BooleanVar(value=True) for name in OUTPUTS}
         self.status = tk.StringVar(value="Podłącz Eye-One i sprawdź połączenie.")
+
+        logo_path = Path(__file__).with_name("images") / "calacirya-logo.png"
+        artwork = tk.PhotoImage(master=root, file=str(logo_path))
+        self.logo = artwork.subsample(32)
+        root.iconphoto(True, artwork.subsample(20), artwork.subsample(39), artwork.subsample(78))
+
+        header = ttk.Frame(root, padding=(12, 6))
+        header.pack(fill="x")
+        ttk.Label(header, image=self.logo).pack(side="left")
+        ttk.Label(header, text=APP_NAME, font="TkHeadingFont").pack(side="left", padx=(8, 0))
 
         tabs = ttk.Notebook(root)
         tabs.pack(fill="both", expand=True)
@@ -253,7 +265,7 @@ class App:
             result = future.result()
         except Exception as exc:
             self.status.set("Operacja zakończona błędem.")
-            messagebox.showerror("Eye-One", str(exc), parent=self.root)
+            messagebox.showerror(APP_NAME, str(exc), parent=self.root)
         else:
             callback(result)
 
