@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" role="img" aria-labelledby="title">
+  <title id="title">Calacirya — mała ikona</title>
+  <defs>
+    <clipPath id="tile">
+      <rect x="1" y="1" width="30" height="30" rx="6"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <path d="M1 1h30v30H1Z" fill="#0c1833"/>
+    <path d="M1 1H24L9 31H1Z" fill="#202f50"/>
+    <path d="M4 17.5C11 16.9 22 13.6 28 13.8
+             C25 15.8 12 20 4 18.6Z" fill="#fff"/>
+  </g>
+</svg>

@@ -69,15 +69,12 @@ class App:
         self.outputs = {name: tk.BooleanVar(value=True) for name in OUTPUTS}
         self.status = tk.StringVar(value="Podłącz Eye-One i sprawdź połączenie.")
 
-        logo_path = Path(__file__).with_name("images") / "calacirya-logo.png"
-        artwork = tk.PhotoImage(master=root, file=str(logo_path))
-        self.logo = artwork.subsample(32)
-        root.iconphoto(True, artwork.subsample(20), artwork.subsample(39), artwork.subsample(78))
-
-        header = ttk.Frame(root, padding=(12, 6))
-        header.pack(fill="x")
-        ttk.Label(header, image=self.logo).pack(side="left")
-        ttk.Label(header, text=APP_NAME, font="TkHeadingFont").pack(side="left", padx=(8, 0))
+        images = Path(__file__).with_name("images")
+        if root.tk.call("tk", "windowingsystem") == "win32":
+            root.iconbitmap(default=str(images / "calacirya.ico"))
+        else:
+            icon = tk.PhotoImage(master=root, file=str(images / "calacirya-ikona-32.png"))
+            root.iconphoto(True, icon)
 
         tabs = ttk.Notebook(root)
         tabs.pack(fill="both", expand=True)
@@ -139,8 +136,17 @@ class App:
         self.backend.trace_add("write", self.refresh_options)
         self.refresh_options()
 
-        ttk.Label(root, textvariable=self.status, wraplength=740, justify="left").pack(
-            fill="x", padx=12, pady=(0, 8)
+        footer = ttk.Frame(root, padding=(12, 0, 12, 8))
+        footer.pack(fill="x")
+        copyright_label = ttk.Label(footer, text="(c) 2026 jbhn.pl")
+        copyright_label.pack(side="right", anchor="se", padx=(12, 0))
+        status_label = ttk.Label(footer, textvariable=self.status, justify="left")
+        status_label.pack(side="left", fill="x", expand=True)
+        footer.bind(
+            "<Configure>",
+            lambda event: status_label.configure(
+                wraplength=max(1, event.width - copyright_label.winfo_reqwidth() - 36)
+            ),
         )
 
     def build_settings(self, page, *, comparison=False):
