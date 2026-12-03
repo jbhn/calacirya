@@ -138,7 +138,7 @@ class App:
 
         footer = ttk.Frame(root, padding=(12, 0, 12, 8))
         footer.pack(fill="x")
-        copyright_label = ttk.Label(footer, text="(c) 2026 jbhn.pl")
+        copyright_label = ttk.Label(footer, text="© 2026 jbhn.pl")
         copyright_label.pack(side="right", anchor="se", padx=(12, 0))
         status_label = ttk.Label(footer, textvariable=self.status, justify="left")
         status_label.pack(side="left", fill="x", expand=True)
